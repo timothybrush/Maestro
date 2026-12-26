@@ -1615,6 +1615,23 @@ describe('WebSocketMessageHandler', () => {
 			});
 		});
 
+		it('forwards the heading to land on', async () => {
+			handler.handleMessage(client, {
+				type: 'open_file_tab',
+				sessionId: 'session-1',
+				filePath: '/home/user/project/notes.md',
+				heading: ' Setup ',
+			});
+
+			await vi.waitFor(() => {
+				expect(callbacks.openFileTab).toHaveBeenCalledWith(
+					'session-1',
+					path.resolve(path.resolve('/home/user/project'), '/home/user/project/notes.md'),
+					{ background: false, switchToAgent: true, mediaMode: 'play', heading: 'Setup' }
+				);
+			});
+		});
+
 		it("forwards mediaMode 'queue' so audio/video is queued without playing", async () => {
 			handler.handleMessage(client, {
 				type: 'open_file_tab',
