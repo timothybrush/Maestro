@@ -278,6 +278,8 @@ describe('QuickActions command builders', () => {
 				openPath: vi.fn(),
 				onGoToNextUnread: vi.fn(),
 				onGoToPreviousUnread: vi.fn(),
+				showUnreadAgentsOnly: false,
+				showUnreadOnly: false,
 				shortcuts: {},
 			}).map((a) => a.id)
 		).toEqual(expect.arrayContaining(['nextUnreadTab', 'previousUnreadTab']));
@@ -1029,6 +1031,8 @@ describe('unread filter commands', () => {
 			deleteSession: vi.fn(),
 			getOpenInLabel: () => 'Open',
 			platform: 'darwin',
+			showUnreadAgentsOnly: useUIStore.getState().showUnreadAgentsOnly,
+			showUnreadOnly: useUIStore.getState().showUnreadOnly,
 			shortcuts: {},
 		});
 	const command = (id: string) => build().find((a) => a.id === id)!;
