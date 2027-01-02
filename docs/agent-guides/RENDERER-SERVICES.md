@@ -416,8 +416,12 @@ Maestro has two independent unread filters: `uiStore.showUnreadAgentsOnly` narro
 **Key exports:**
 
 - `toggleTabUnreadFilter()` - the tab filter. NOT a plain setter: entering the filter saves the active AI tab in `uiStore.preFilterActiveTabId`, leaving it restores that tab if it still exists. The save is skipped when the user is on a terminal or file tab, so exiting the filter cannot yank them into an AI tab they never asked for.
+- `setUnreadFilters(target, enabled)` - puts `'agents'`, `'tabs'`, or `'all'` in a known state. `maestro-cli window unread-filter` and `toggleAllUnreadFilters()` both use it.
+- `getUnreadFilters()` - `{ agents, tabs }`, which filters are on.
 - `areUnreadFiltersActive()` - true only when BOTH are on.
 - `toggleAllUnreadFilters()` - drives both to the same state. Bound to the `toggleUnreadFilters` shortcut (ships unbound) and the palette's `Unread Only` entry.
+
+The palette also lists each filter alone: `Unread Agents Only` (`filterUnreadAgents`, Opt+U) and `Unread Tabs Only` (`filterUnreadTabs`, Cmd+U).
 
 Two behaviors are easy to "simplify" into bugs, and both are pinned by tests:
 

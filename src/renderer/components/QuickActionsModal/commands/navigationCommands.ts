@@ -1,6 +1,7 @@
 import type { Session } from '../../../types';
 import type { QuickAction } from '../types';
-import { areUnreadFiltersActive, toggleAllUnreadFilters } from '../../../services/unreadFilters';
+import { toggleAllUnreadFilters, toggleTabUnreadFilter } from '../../../services/unreadFilters';
+import { useUIStore } from '../../../stores/uiStore';
 
 interface BuildNavigationCommandsArgs {
 	activeSession: Session | undefined;
@@ -24,6 +25,12 @@ interface BuildNavigationCommandsArgs {
 	// walk the same session/tab navigation history.
 	onNavBack?: () => void;
 	onNavForward?: () => void;
+	// Passed in, not read from the store here, so the open palette re-renders when
+	// the CLI or a shortcut changes a filter. A stale label would name the
+	// opposite of what its entry does.
+	showUnreadAgentsOnly: boolean;
+	showUnreadOnly: boolean;
+	filterUnreadTabsShortcut?: QuickAction['shortcut'];
 	shortcuts: {
 		newInstance?: QuickAction['shortcut'];
 		openWizard?: QuickAction['shortcut'];
@@ -33,6 +40,7 @@ interface BuildNavigationCommandsArgs {
 		previousUnreadTab?: QuickAction['shortcut'];
 		focusActiveTab?: QuickAction['shortcut'];
 		toggleUnreadFilters?: QuickAction['shortcut'];
+		filterUnreadAgents?: QuickAction['shortcut'];
 		killInstance?: QuickAction['shortcut'];
 		navBack?: QuickAction['shortcut'];
 		navForward?: QuickAction['shortcut'];
@@ -55,6 +63,9 @@ export function buildNavigationCommands({
 	onGoToPreviousUnread,
 	onNavBack,
 	onNavForward,
+	showUnreadAgentsOnly,
+	showUnreadOnly,
+	filterUnreadTabsShortcut,
 	shortcuts,
 }: BuildNavigationCommandsArgs): QuickAction[] {
 	const commands: QuickAction[] = [
@@ -122,11 +133,31 @@ export function buildNavigationCommands({
 			// The label names the state this entry PUTS you in, not the state you
 			// are in, so hitting it twice reads as a switch flipping back and
 			// forth rather than a status line that argues with itself.
-			label: areUnreadFiltersActive() ? 'Unread Only: Off' : 'Unread Only: On',
+			label: showUnreadAgentsOnly && showUnreadOnly ? 'Unread Only: Off' : 'Unread Only: On',
 			subtext: 'Filter both the agent list and the tab bar to unread',
 			shortcut: shortcuts.toggleUnreadFilters,
 			action: () => {
 				toggleAllUnreadFilters();
+				setQuickActionOpen(false);
+			},
+		},
+		{
+			id: 'filterUnreadAgents',
+			label: showUnreadAgentsOnly ? 'Unread Agents Only: Off' : 'Unread Agents Only: On',
+			subtext: 'Filter the agent list to unread; leaves the tab bar alone',
+			shortcut: shortcuts.filterUnreadAgents,
+			action: () => {
+				useUIStore.getState().toggleShowUnreadAgentsOnly();
+				setQuickActionOpen(false);
+			},
+		},
+		{
+			id: 'filterUnreadTabs',
+			label: showUnreadOnly ? 'Unread Tabs Only: Off' : 'Unread Tabs Only: On',
+			subtext: 'Filter the tab bar to unread; leaves the agent list alone',
+			shortcut: filterUnreadTabsShortcut,
+			action: () => {
+				toggleTabUnreadFilter();
 				setQuickActionOpen(false);
 			},
 		}

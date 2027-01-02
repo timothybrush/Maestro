@@ -801,6 +801,21 @@ maestro-cli window move-agent <agent-id> --to "Research"
 | `--to <window>` | Destination (required for `move-agent` / `move-group`) | -       |
 | `--json`        | Machine-readable JSON output                           | -       |
 
+### Showing Only Unread Agents or Tabs (`window unread-filter`)
+
+Sets the same filters as `Opt+U` (agents) and `Cmd+U` (tabs), in the main window. Each call names the state it wants, so running it twice is safe.
+
+```bash
+# See which filters are on
+maestro-cli window unread-filter
+
+# Show only unread agents in the Left Bar
+maestro-cli window unread-filter agents on
+
+# Turn both filters off
+maestro-cli window unread-filter all off
+```
+
 ### Creating Worktree Agents
 
 Branch a new agent off an existing parent agent into its own git worktree, without an Auto Run playbook. This mirrors the desktop "create worktree" flow: the parent agent must already exist in the running app, the desktop creates the worktree on disk and a child session linked to the parent, then hands back the new agent's ID.

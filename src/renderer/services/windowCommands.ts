@@ -11,6 +11,7 @@
 
 import type { WindowContextValue, WindowMoveResult } from '../contexts/WindowContext';
 import { useSessionStore } from '../stores/sessionStore';
+import { getUnreadFilters, setUnreadFilters } from './unreadFilters';
 import {
 	NEW_WINDOW_TARGET,
 	type WindowCommandRequest,
@@ -88,6 +89,12 @@ export async function runRemoteWindowCommand(
 	request: WindowCommandRequest,
 	ctx: WindowCommandContext
 ): Promise<WindowCommandResult> {
+	if (request.action === 'unread-filter') {
+		if (request.filter && request.enabled !== undefined) {
+			setUnreadFilters(request.filter, request.enabled);
+		}
+		return { success: true, unreadFilters: getUnreadFilters() };
+	}
 	if (ctx.windows.length === 0) {
 		return { success: false, error: 'Multi-window is not available in this Maestro client' };
 	}

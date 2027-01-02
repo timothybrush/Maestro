@@ -29,7 +29,12 @@ import {
 } from './commands/snooze';
 import { draftsDelete, draftsEdit, draftsList, draftsSend } from './commands/drafts';
 import { accountList, accountSwitch } from './commands/account';
-import { windowList, windowMoveAgent, windowMoveGroup } from './commands/window';
+import {
+	windowList,
+	windowMoveAgent,
+	windowMoveGroup,
+	windowUnreadFilter,
+} from './commands/window';
 import { sessionList, sessionShow } from './commands/session';
 import { listSessions } from './commands/list-sessions';
 import { openFile } from './commands/open-file';
@@ -714,7 +719,7 @@ queue
 // window through the same code path as a click.
 const windowCmd = program
 	.command('window')
-	.description('List Maestro windows, and move agents or whole groups between them');
+	.description('List Maestro windows, move agents or groups between them, and set unread filters');
 
 windowCmd
 	.command('list')
@@ -735,6 +740,14 @@ windowCmd
 	.option('--to <window>', '"new", "main", a window number, a window id, or a window name')
 	.option('--json', 'Output as JSON')
 	.action(windowMoveGroup);
+
+windowCmd
+	.command('unread-filter [filter] [state]')
+	.description(
+		'Show only unread agents, tabs, or all (both) in the main window: on or off. With no arguments, print both filters'
+	)
+	.option('--json', 'Output as JSON')
+	.action(windowUnreadFilter);
 
 // Provider accounts - the CLI half of the Switch Account modal. `list` shows the
 // login accounts an agent can run as; `switch` moves the agent onto one without

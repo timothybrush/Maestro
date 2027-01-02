@@ -26,6 +26,25 @@ describe('parseWindowCommandRequest', () => {
 		);
 	});
 
+	it('reads the unread filters with no arguments, and sets one with both', () => {
+		expect(parseWindowCommandRequest({ action: 'unread-filter' })).toEqual({
+			ok: true,
+			request: { action: 'unread-filter' },
+		});
+		expect(
+			parseWindowCommandRequest({ action: 'unread-filter', filter: 'tabs', enabled: false })
+		).toEqual({ ok: true, request: { action: 'unread-filter', filter: 'tabs', enabled: false } });
+	});
+
+	it.each([
+		{ filter: 'tabs' },
+		{ enabled: true },
+		{ filter: 'groups', enabled: true },
+		{ filter: 'tabs', enabled: 'on' },
+	])('refuses a half-formed unread filter write: %o', (fields) => {
+		expect(parseWindowCommandRequest({ action: 'unread-filter', ...fields }).ok).toBe(false);
+	});
+
 	it('rejects an unknown action', () => {
 		const parsed = parseWindowCommandRequest({ action: 'teleport' });
 		expect(parsed.ok).toBe(false);
@@ -39,6 +58,17 @@ describe('normalizeWindowCommandResult', () => {
 			success: false,
 			error: 'Window command failed',
 		});
+	});
+
+	it('relays the unread filters only when both are booleans', () => {
+		const unreadFilters = { agents: true, tabs: false };
+		expect(normalizeWindowCommandResult({ success: true, unreadFilters })).toEqual({
+			success: true,
+			unreadFilters,
+		});
+		expect(
+			normalizeWindowCommandResult({ success: true, unreadFilters: { agents: true } })
+		).toEqual({ success: true });
 	});
 
 	it('keeps the known fields of a success', () => {

@@ -30,6 +30,7 @@ import { createMockAITab } from '../../../../helpers/mockTab';
 import { useModalStore } from '../../../../../renderer/stores/modalStore';
 import { useSessionStore } from '../../../../../renderer/stores/sessionStore';
 import { useTabStore } from '../../../../../renderer/stores/tabStore';
+import { useUIStore } from '../../../../../renderer/stores/uiStore';
 
 const runtimeMocks = vi.hoisted(() => ({ isWebDesktop: vi.fn(() => false) }));
 vi.mock('../../../../../renderer/utils/runtimeContext', async (importOriginal) => ({
@@ -277,6 +278,8 @@ describe('QuickActions command builders', () => {
 				openPath: vi.fn(),
 				onGoToNextUnread: vi.fn(),
 				onGoToPreviousUnread: vi.fn(),
+				showUnreadAgentsOnly: false,
+				showUnreadOnly: false,
 				shortcuts: {},
 			}).map((a) => a.id)
 		).toEqual(expect.arrayContaining(['nextUnreadTab', 'previousUnreadTab']));
@@ -1016,6 +1019,65 @@ describe('QuickActions command builders', () => {
 // picking an agent owned by another window focuses that window instead of
 // yanking the agent into this one. Both the main-mode "Jump to: X" list and the
 // dedicated agents-mode switcher route through the shared makeAgentJumpAction.
+describe('unread filter commands', () => {
+	const build = () =>
+		buildNavigationCommands({
+			activeSession: undefined,
+			activeSessionId: 's1',
+			setQuickActionOpen: vi.fn(),
+			setLeftSidebarOpen: vi.fn(),
+			setRightPanelOpen: vi.fn(),
+			addNewSession: vi.fn(),
+			deleteSession: vi.fn(),
+			getOpenInLabel: () => 'Open',
+			platform: 'darwin',
+			showUnreadAgentsOnly: useUIStore.getState().showUnreadAgentsOnly,
+			showUnreadOnly: useUIStore.getState().showUnreadOnly,
+			shortcuts: {},
+		});
+	const command = (id: string) => build().find((a) => a.id === id)!;
+	const filters = () => {
+		const { showUnreadAgentsOnly, showUnreadOnly } = useUIStore.getState();
+		return { agents: showUnreadAgentsOnly, tabs: showUnreadOnly };
+	};
+
+	beforeEach(() => {
+		const session = createMockSession({
+			id: 's1',
+			inputMode: 'ai',
+			aiTabs: [createMockAITab({ id: 'tab-1' })],
+			activeTabId: 'tab-1',
+		});
+		useSessionStore.setState({ sessions: [session], activeSessionId: 's1' });
+		useUIStore.setState({
+			showUnreadAgentsOnly: false,
+			showUnreadOnly: false,
+			preFilterActiveTabId: null,
+		});
+	});
+
+	it('toggles the agent filter without touching the tab filter', () => {
+		expect(command('filterUnreadAgents').label).toBe('Unread Agents Only: On');
+		command('filterUnreadAgents').action();
+		expect(filters()).toEqual({ agents: true, tabs: false });
+
+		expect(command('filterUnreadAgents').label).toBe('Unread Agents Only: Off');
+		command('filterUnreadAgents').action();
+		expect(filters()).toEqual({ agents: false, tabs: false });
+	});
+
+	it('toggles the tab filter without touching the agent filter, saving the active tab', () => {
+		expect(command('filterUnreadTabs').label).toBe('Unread Tabs Only: On');
+		command('filterUnreadTabs').action();
+		expect(filters()).toEqual({ agents: false, tabs: true });
+		expect(useUIStore.getState().preFilterActiveTabId).toBe('tab-1');
+
+		expect(command('filterUnreadTabs').label).toBe('Unread Tabs Only: Off');
+		command('filterUnreadTabs').action();
+		expect(filters()).toEqual({ agents: false, tabs: false });
+	});
+});
+
 describe('agent-switch window scoping', () => {
 	const focusWindow = vi.mocked(window.maestro.windows.focusWindow);
 

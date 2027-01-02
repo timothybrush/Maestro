@@ -5,6 +5,7 @@ import {
 } from '../../../renderer/services/windowCommands';
 import { buildWindowMoveTargets } from '../../../renderer/utils/windowTargets';
 import { useSessionStore } from '../../../renderer/stores/sessionStore';
+import { useUIStore } from '../../../renderer/stores/uiStore';
 import { createMockSession } from '../../helpers/mockSession';
 import type { WindowInfo } from '../../../shared/window-types';
 
@@ -50,6 +51,18 @@ describe('runRemoteWindowCommand', () => {
 		const ctx = { ...makeCtx(), windows: [] };
 		const result = await runRemoteWindowCommand({ action: 'list' }, ctx);
 		expect(result.success).toBe(false);
+	});
+
+	it('sets and reads the unread filters, and repeating a set changes nothing', async () => {
+		useUIStore.setState({ showUnreadAgentsOnly: false, showUnreadOnly: false });
+		const ctx = makeCtx();
+		const on = { action: 'unread-filter', filter: 'agents', enabled: true } as const;
+		const agentsOnly = { success: true, unreadFilters: { agents: true, tabs: false } };
+
+		expect(await runRemoteWindowCommand(on, ctx)).toEqual(agentsOnly);
+		expect(await runRemoteWindowCommand(on, ctx)).toEqual(agentsOnly);
+		expect(await runRemoteWindowCommand({ action: 'unread-filter' }, ctx)).toEqual(agentsOnly);
+		expect(useUIStore.getState().showUnreadAgentsOnly).toBe(true);
 	});
 
 	it('routes "new" to the new-window mover', async () => {

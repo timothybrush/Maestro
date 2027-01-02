@@ -16,6 +16,7 @@
 import { selectActiveSession, useSessionStore } from '../stores/sessionStore';
 import { useUIStore } from '../stores/uiStore';
 import { aiTabFocusFields } from '../utils/tabHelpers';
+import type { UnreadFilterState, UnreadFilterTarget } from '../../shared/windowCommands';
 
 /**
  * Toggle the tab-level unread filter, remembering the tab the user was on so
@@ -50,6 +51,23 @@ export function toggleTabUnreadFilter(): void {
 	useUIStore.getState().setShowUnreadOnly(!showUnreadOnly);
 }
 
+/** Whether each filter is on. */
+export function getUnreadFilters(): UnreadFilterState {
+	const { showUnreadOnly, showUnreadAgentsOnly } = useUIStore.getState();
+	return { agents: showUnreadAgentsOnly, tabs: showUnreadOnly };
+}
+
+/** Put one filter, or both, in a known state. Setting the current state does nothing. */
+export function setUnreadFilters(target: UnreadFilterTarget, enabled: boolean): void {
+	const { agents, tabs } = getUnreadFilters();
+	if (target !== 'tabs' && agents !== enabled) {
+		useUIStore.getState().setShowUnreadAgentsOnly(enabled);
+	}
+	// Routed through the toggle rather than setShowUnreadOnly so the tab filter
+	// keeps its pre-filter tab save/restore.
+	if (target !== 'agents' && tabs !== enabled) toggleTabUnreadFilter();
+}
+
 /**
  * Whether the combined filter counts as on.
  *
@@ -58,8 +76,8 @@ export function toggleTabUnreadFilter(): void {
  * which is the opposite of what a half-filtered view asks for.
  */
 export function areUnreadFiltersActive(): boolean {
-	const { showUnreadOnly, showUnreadAgentsOnly } = useUIStore.getState();
-	return showUnreadOnly && showUnreadAgentsOnly;
+	const { agents, tabs } = getUnreadFilters();
+	return agents && tabs;
 }
 
 /**
@@ -67,11 +85,5 @@ export function areUnreadFiltersActive(): boolean {
  * are already on, so a half-filtered view completes rather than clears.
  */
 export function toggleAllUnreadFilters(): void {
-	const next = !areUnreadFiltersActive();
-	const { showUnreadOnly, showUnreadAgentsOnly, setShowUnreadAgentsOnly } = useUIStore.getState();
-
-	if (showUnreadAgentsOnly !== next) setShowUnreadAgentsOnly(next);
-	// Routed through the toggle rather than setShowUnreadOnly so the tab filter
-	// keeps its pre-filter tab save/restore.
-	if (showUnreadOnly !== next) toggleTabUnreadFilter();
+	setUnreadFilters('all', !areUnreadFiltersActive());
 }

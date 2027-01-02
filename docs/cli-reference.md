@@ -348,7 +348,7 @@ Remove a queued item by its id (from dispatch --queue output or queue list)
 
 ## `maestro-cli window`
 
-List Maestro windows, and move agents or whole groups between them
+List Maestro windows, move agents or groups between them, and set unread filters
 
 ## `maestro-cli window list`
 
@@ -375,6 +375,14 @@ Move every agent in a group (with subgroups when nesting is on) to another windo
 | --------------- | ------------------------------------------------------------- | ------- |
 | `--to <window>` | "new", "main", a window number, a window id, or a window name | -       |
 | `--json`        | Output as JSON                                                | -       |
+
+## `maestro-cli window unread-filter [filter] [state]`
+
+Show only unread agents, tabs, or all (both) in the main window: on or off. With no arguments, print both filters
+
+| Option   | Description    | Default |
+| -------- | -------------- | ------- |
+| `--json` | Output as JSON | -       |
 
 ## `maestro-cli account`
 

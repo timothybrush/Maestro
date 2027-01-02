@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { logger } from '../../../renderer/utils/logger';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QuickActionsModal } from '../../../renderer/components/QuickActionsModal';
 import { useModalStore } from '../../../renderer/stores/modalStore';
 import type { Session, Group, Theme, Shortcut } from '../../../renderer/types';
@@ -409,6 +409,19 @@ describe('QuickActionsModal', () => {
 			render(<QuickActionsModal {...props} />);
 
 			expect(screen.queryByText('Clear All Bookmarks')).not.toBeInTheDocument();
+		});
+
+		it('updates the unread filter labels when a filter changes while the palette is open', () => {
+			render(<QuickActionsModal {...createDefaultProps()} />);
+			expect(screen.getByText('Unread Tabs Only: On')).toBeInTheDocument();
+
+			act(() => useUIStore.setState({ showUnreadOnly: true }));
+			expect(screen.getByText('Unread Tabs Only: Off')).toBeInTheDocument();
+			expect(screen.getByText('Unread Only: On')).toBeInTheDocument();
+
+			act(() => useUIStore.setState({ showUnreadAgentsOnly: true }));
+			expect(screen.getByText('Unread Agents Only: Off')).toBeInTheDocument();
+			expect(screen.getByText('Unread Only: Off')).toBeInTheDocument();
 		});
 
 		it('renders Clear All Bookmarks when at least one session is bookmarked', () => {

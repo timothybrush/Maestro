@@ -261,6 +261,8 @@ export const QuickActionsModal = memo(function QuickActionsModal(props: QuickAct
 	);
 	const storeSetHistorySearchFilterOpen = useUIStore((s) => s.setHistorySearchFilterOpen);
 	const setSuccessFlashNotification = useUIStore((s) => s.setSuccessFlashNotification);
+	const showUnreadAgentsOnly = useUIStore((s) => s.showUnreadAgentsOnly);
+	const showUnreadOnly = useUIStore((s) => s.showUnreadOnly);
 	const bookmarksCollapsed = useUIStore((s) => s.bookmarksCollapsed);
 	const setBookmarksCollapsed = useUIStore((s) => s.setBookmarksCollapsed);
 	const ungroupedCollapsed = useSettingsStore((s) => s.ungroupedCollapsed);
@@ -614,6 +616,9 @@ export const QuickActionsModal = memo(function QuickActionsModal(props: QuickAct
 			onGoToPreviousUnread,
 			onNavBack,
 			onNavForward,
+			showUnreadAgentsOnly,
+			showUnreadOnly,
+			filterUnreadTabsShortcut: tabShortcuts?.filterUnreadTabs,
 			shortcuts: {
 				newInstance: shortcuts.newInstance,
 				openWizard: shortcuts.openWizard,
@@ -623,6 +628,7 @@ export const QuickActionsModal = memo(function QuickActionsModal(props: QuickAct
 				previousUnreadTab: shortcuts.previousUnreadTab,
 				focusActiveTab: shortcuts.focusActiveTab,
 				toggleUnreadFilters: shortcuts.toggleUnreadFilters,
+				filterUnreadAgents: shortcuts.filterUnreadAgents,
 				killInstance: shortcuts.killInstance,
 				navBack: shortcuts.navBack,
 				navForward: shortcuts.navForward,
