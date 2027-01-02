@@ -29,6 +29,7 @@ interface BuildNavigationCommandsArgs {
 	// walk the same session/tab navigation history.
 	onNavBack?: () => void;
 	onNavForward?: () => void;
+	filterUnreadTabsShortcut?: QuickAction['shortcut'];
 	shortcuts: {
 		newInstance?: QuickAction['shortcut'];
 		openWizard?: QuickAction['shortcut'];
@@ -39,7 +40,6 @@ interface BuildNavigationCommandsArgs {
 		focusActiveTab?: QuickAction['shortcut'];
 		toggleUnreadFilters?: QuickAction['shortcut'];
 		filterUnreadAgents?: QuickAction['shortcut'];
-		filterUnreadTabs?: QuickAction['shortcut'];
 		killInstance?: QuickAction['shortcut'];
 		navBack?: QuickAction['shortcut'];
 		navForward?: QuickAction['shortcut'];
@@ -62,6 +62,7 @@ export function buildNavigationCommands({
 	onGoToPreviousUnread,
 	onNavBack,
 	onNavForward,
+	filterUnreadTabsShortcut,
 	shortcuts,
 }: BuildNavigationCommandsArgs): QuickAction[] {
 	const { showUnreadAgentsOnly, showUnreadOnly, toggleShowUnreadAgentsOnly } =
@@ -153,7 +154,7 @@ export function buildNavigationCommands({
 			id: 'filterUnreadTabs',
 			label: showUnreadOnly ? 'Unread Tabs Only: Off' : 'Unread Tabs Only: On',
 			subtext: 'Filter the tab bar to unread; leaves the agent list alone',
-			shortcut: shortcuts.filterUnreadTabs,
+			shortcut: filterUnreadTabsShortcut,
 			action: () => {
 				toggleTabUnreadFilter();
 				setQuickActionOpen(false);

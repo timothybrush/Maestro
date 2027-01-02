@@ -614,6 +614,7 @@ export const QuickActionsModal = memo(function QuickActionsModal(props: QuickAct
 			onGoToPreviousUnread,
 			onNavBack,
 			onNavForward,
+			filterUnreadTabsShortcut: tabShortcuts?.filterUnreadTabs,
 			shortcuts: {
 				newInstance: shortcuts.newInstance,
 				openWizard: shortcuts.openWizard,
@@ -624,7 +625,6 @@ export const QuickActionsModal = memo(function QuickActionsModal(props: QuickAct
 				focusActiveTab: shortcuts.focusActiveTab,
 				toggleUnreadFilters: shortcuts.toggleUnreadFilters,
 				filterUnreadAgents: shortcuts.filterUnreadAgents,
-				filterUnreadTabs: tabShortcuts?.filterUnreadTabs,
 				killInstance: shortcuts.killInstance,
 				navBack: shortcuts.navBack,
 				navForward: shortcuts.navForward,

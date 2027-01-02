@@ -15,7 +15,12 @@
  */
 
 /** The verbs a window command can carry. */
-export const WINDOW_COMMAND_ACTIONS = ['list', 'move-agent', 'move-group'] as const;
+export const WINDOW_COMMAND_ACTIONS = [
+	'list',
+	'move-agent',
+	'move-group',
+	'unread-filter',
+] as const;
 
 export type WindowCommandAction = (typeof WINDOW_COMMAND_ACTIONS)[number];
 
@@ -30,6 +35,22 @@ export function isWindowCommandAction(value: unknown): value is WindowCommandAct
  */
 export const NEW_WINDOW_TARGET = 'new';
 
+/** Which "show unread only" filter to set: the Left Bar's, the tab bar's, or both. */
+export const UNREAD_FILTER_TARGETS = ['agents', 'tabs', 'all'] as const;
+
+export type UnreadFilterTarget = (typeof UNREAD_FILTER_TARGETS)[number];
+
+/** Narrow an unknown value to an unread filter target. */
+export function isUnreadFilterTarget(value: unknown): value is UnreadFilterTarget {
+	return typeof value === 'string' && UNREAD_FILTER_TARGETS.includes(value as UnreadFilterTarget);
+}
+
+/** Whether each unread filter is on. */
+export interface UnreadFilterState {
+	agents: boolean;
+	tabs: boolean;
+}
+
 /** One window command, already validated. */
 export interface WindowCommandRequest {
 	action: WindowCommandAction;
@@ -37,6 +58,10 @@ export interface WindowCommandRequest {
 	targetId?: string;
 	/** Destination for a move: `new`, `main`, a window number, id, or name. */
 	to?: string;
+	/** `unread-filter`: the filter to set. Omitted with `enabled` to only read the state. */
+	filter?: UnreadFilterTarget;
+	/** `unread-filter`: the state to put that filter in. */
+	enabled?: boolean;
 }
 
 /** One open window, flattened for the wire. */
@@ -63,6 +88,14 @@ export interface WindowCommandResult {
 	windowLabel?: string;
 	/** Moves only: every agent id that moved, worktree children included. */
 	movedAgentIds?: string[];
+	/** `unread-filter` only: both filters after the command ran. */
+	unreadFilters?: UnreadFilterState;
+}
+
+function isUnreadFilterState(value: unknown): value is UnreadFilterState {
+	if (!value || typeof value !== 'object') return false;
+	const { agents, tabs } = value as Partial<UnreadFilterState>;
+	return typeof agents === 'boolean' && typeof tabs === 'boolean';
 }
 
 /**
@@ -87,6 +120,9 @@ export function normalizeWindowCommandResult(raw: unknown): WindowCommandResult 
 		...(typeof candidate.windowId === 'string' ? { windowId: candidate.windowId } : {}),
 		...(typeof candidate.windowLabel === 'string' ? { windowLabel: candidate.windowLabel } : {}),
 		...(Array.isArray(candidate.movedAgentIds) ? { movedAgentIds: candidate.movedAgentIds } : {}),
+		...(isUnreadFilterState(candidate.unreadFilters)
+			? { unreadFilters: candidate.unreadFilters }
+			: {}),
 	};
 }
 
@@ -106,6 +142,17 @@ export function parseWindowCommandRequest(
 		};
 	}
 	if (action === 'list') return { ok: true, request: { action } };
+	if (action === 'unread-filter') {
+		const { filter, enabled } = message;
+		if (filter === undefined && enabled === undefined) return { ok: true, request: { action } };
+		if (!isUnreadFilterTarget(filter) || typeof enabled !== 'boolean') {
+			return {
+				ok: false,
+				error: `window unread-filter requires a filter (${UNREAD_FILTER_TARGETS.join(', ')}) and on or off`,
+			};
+		}
+		return { ok: true, request: { action, filter, enabled } };
+	}
 
 	const targetId = typeof message.targetId === 'string' ? message.targetId.trim() : '';
 	const to = typeof message.to === 'string' ? message.to.trim() : '';

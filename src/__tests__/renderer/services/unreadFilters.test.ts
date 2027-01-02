@@ -13,6 +13,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
 	areUnreadFiltersActive,
+	setUnreadFilters,
 	toggleAllUnreadFilters,
 } from '../../../renderer/services/unreadFilters';
 import { useSessionStore } from '../../../renderer/stores/sessionStore';
@@ -65,6 +66,28 @@ describe('areUnreadFiltersActive', () => {
 
 		useUIStore.setState({ showUnreadOnly: true });
 		expect(areUnreadFiltersActive()).toBe(true);
+	});
+});
+
+describe('setUnreadFilters', () => {
+	it('sets one filter and leaves the other alone', () => {
+		seed();
+		setUnreadFilters('agents', true);
+		expect(filters()).toEqual({ showUnreadOnly: false, showUnreadAgentsOnly: true });
+		setUnreadFilters('tabs', true);
+		setUnreadFilters('agents', false);
+		expect(filters()).toEqual({ showUnreadOnly: true, showUnreadAgentsOnly: false });
+	});
+
+	it('keeps the saved pre-filter tab when the tab filter is set on twice', () => {
+		seed();
+		setUnreadFilters('tabs', true);
+		useSessionStore.setState({
+			sessions: [{ ...currentSession(), activeTabId: 'tab-2' }],
+		} as never);
+		setUnreadFilters('tabs', true);
+		setUnreadFilters('tabs', false);
+		expect(currentSession().activeTabId).toBe('tab-1');
 	});
 });
 

@@ -58,7 +58,6 @@ const MISSING_PALETTE_ENTRY = new Set<string>([
 	'prevTab',
 	'nextTab',
 	'jumpToTerminal',
-	'filterUnreadAgents',
 	'focusInput',
 	'focusSidebar',
 	'jumpToBottom',
@@ -95,7 +94,6 @@ const MISSING_PALETTE_ENTRY = new Set<string>([
 	// Tab-scoped.
 	'focusBrowserAddress',
 	'toggleSaveToHistory',
-	'filterUnreadTabs',
 	'goToTab1',
 	'goToTab2',
 	'goToTab3',

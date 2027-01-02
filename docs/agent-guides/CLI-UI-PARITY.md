@@ -253,6 +253,7 @@ Notification center history uses the live desktop `notificationStore` over a req
 | Create / rename / remove a group                                                                                          | `create-group`, `rename-group`, `remove-group`                                                                              |
 | Group icon, color, and nesting                                                                                            | `create-group --icon/--color/--parent`, `update-group`                                                                      |
 | Move an agent or a whole group to another window                                                                          | `window move-agent`, `window move-group` (`--to new\|main\|<n>`); read: `window list`                                       |
+| Unread filters: Opt+U (agents), Cmd+U (tabs), palette **Unread Agents Only** / **Tabs Only** / **Unread Only**            | `window unread-filter agents\|tabs\|all on\|off` (main window); read: `window unread-filter`                                |
 | Create a worktree agent                                                                                                   | `create-worktree`                                                                                                           |
 | New / close / rename a tab                                                                                                | `tab new`, `tab close`, `tab rename`                                                                                        |
 | Reopen the last closed tab (Cmd+Shift+T, palette)                                                                         | `tab reopen -a <agent>` (`--background` keeps the visible tab); read: `session list`                                        |
@@ -518,10 +519,6 @@ still missing. Grouped, highest value first:
   as `tab group list|rename|break-apart|close`, routed through
   `closeTabGroup()` / `breakApartGroup()` so the CLI and the chip share one
   implementation.
-- **Unread filters:** the Left Bar filter (Opt+U, palette **Unread Agents Only**), the
-  tab bar filter (Cmd+U, palette **Unread Tabs Only**), and the combined **Unread
-  Only**. Per-window view state in `uiStore`, with no bridge message to set or
-  read it. A verb must route through `src/renderer/services/unreadFilters.ts`.
 - **Playbooks:** update an existing one, export/import `.maestro-playbook.zip`.
 - **Group chat:** delete, rename, edit moderator, remove a participant, export.
 - **History:** delete an entry, generate a synopsis now, search.

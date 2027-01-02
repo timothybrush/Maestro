@@ -1,7 +1,8 @@
 // Window commands - the CLI half of the multi-window UI: the Left Bar's "Move to
 // Window" menus on an agent and on a group, and the matching Cmd+K commands.
+// `unread-filter` is the CLI half of the Left Bar and tab bar unread filters.
 // Every verb rides the one `window_command` message, answered by the primary
-// window through the same WindowContext methods the menus call.
+// window through the same code the menus, shortcuts, and palette call.
 
 import {
 	sendSimpleCommand,
@@ -11,7 +12,13 @@ import {
 } from '../services/session-command';
 import { resolveGroupId } from '../services/storage';
 import { formatSuccess } from '../output/formatter';
-import type { WindowCommandRequest, WindowSummary } from '../../shared/windowCommands';
+import {
+	isUnreadFilterTarget,
+	UNREAD_FILTER_TARGETS,
+	type UnreadFilterState,
+	type WindowCommandRequest,
+	type WindowSummary,
+} from '../../shared/windowCommands';
 
 export interface WindowOptions {
 	to?: string;
@@ -23,6 +30,7 @@ interface WindowResponse extends SimpleResult {
 	windowId?: string;
 	windowLabel?: string;
 	movedAgentIds?: string[];
+	unreadFilters?: UnreadFilterState;
 }
 
 async function sendWindow(request: WindowCommandRequest, json?: boolean): Promise<WindowResponse> {
@@ -103,4 +111,35 @@ export async function windowMoveGroup(groupId: string, options: WindowOptions): 
 	}
 	const result = await sendWindow({ action: 'move-group', targetId: resolved, to }, options.json);
 	reportMove(result, `group ${resolved}`, options);
+}
+
+/** Set an unread filter in the main window, or read both when given no arguments. */
+export async function windowUnreadFilter(
+	filter: string | undefined,
+	state: string | undefined,
+	options: Pick<WindowOptions, 'json'>
+): Promise<void> {
+	let request: WindowCommandRequest = { action: 'unread-filter' };
+	if (filter !== undefined) {
+		if (!isUnreadFilterTarget(filter)) {
+			return failCommand(
+				`Unknown filter "${filter}". Use one of: ${UNREAD_FILTER_TARGETS.join(', ')}`,
+				options.json
+			);
+		}
+		if (state !== 'on' && state !== 'off') {
+			return failCommand(`Say "on" or "off" for the ${filter} filter`, options.json);
+		}
+		request = { ...request, filter, enabled: state === 'on' };
+	}
+	const { unreadFilters } = await sendWindow(request, options.json);
+	if (!unreadFilters) {
+		return failCommand('Maestro did not report the unread filters', options.json);
+	}
+	if (options.json) {
+		console.log(JSON.stringify({ success: true, unreadFilters }));
+		return;
+	}
+	console.log(`Unread agents only: ${unreadFilters.agents ? 'on' : 'off'}`);
+	console.log(`Unread tabs only: ${unreadFilters.tabs ? 'on' : 'off'}`);
 }
