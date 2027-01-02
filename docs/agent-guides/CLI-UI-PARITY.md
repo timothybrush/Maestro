@@ -518,6 +518,10 @@ still missing. Grouped, highest value first:
   as `tab group list|rename|break-apart|close`, routed through
   `closeTabGroup()` / `breakApartGroup()` so the CLI and the chip share one
   implementation.
+- **Unread filters:** the Left Bar filter (Opt+U, palette **Unread Agents Only**), the
+  tab bar filter (Cmd+U, palette **Unread Tabs Only**), and the combined **Unread
+  Only**. Per-window view state in `uiStore`, with no bridge message to set or
+  read it. A verb must route through `src/renderer/services/unreadFilters.ts`.
 - **Playbooks:** update an existing one, export/import `.maestro-playbook.zip`.
 - **Group chat:** delete, rename, edit moderator, remove a participant, export.
 - **History:** delete an entry, generate a synopsis now, search.

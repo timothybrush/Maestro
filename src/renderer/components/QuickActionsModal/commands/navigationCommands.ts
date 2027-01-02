@@ -1,6 +1,11 @@
 import type { Session } from '../../../types';
 import type { QuickAction } from '../types';
-import { areUnreadFiltersActive, toggleAllUnreadFilters } from '../../../services/unreadFilters';
+import {
+	areUnreadFiltersActive,
+	toggleAllUnreadFilters,
+	toggleTabUnreadFilter,
+} from '../../../services/unreadFilters';
+import { useUIStore } from '../../../stores/uiStore';
 
 interface BuildNavigationCommandsArgs {
 	activeSession: Session | undefined;
@@ -33,6 +38,8 @@ interface BuildNavigationCommandsArgs {
 		previousUnreadTab?: QuickAction['shortcut'];
 		focusActiveTab?: QuickAction['shortcut'];
 		toggleUnreadFilters?: QuickAction['shortcut'];
+		filterUnreadAgents?: QuickAction['shortcut'];
+		filterUnreadTabs?: QuickAction['shortcut'];
 		killInstance?: QuickAction['shortcut'];
 		navBack?: QuickAction['shortcut'];
 		navForward?: QuickAction['shortcut'];
@@ -57,6 +64,8 @@ export function buildNavigationCommands({
 	onNavForward,
 	shortcuts,
 }: BuildNavigationCommandsArgs): QuickAction[] {
+	const { showUnreadAgentsOnly, showUnreadOnly, toggleShowUnreadAgentsOnly } =
+		useUIStore.getState();
 	const commands: QuickAction[] = [
 		{
 			id: 'new',
@@ -127,6 +136,26 @@ export function buildNavigationCommands({
 			shortcut: shortcuts.toggleUnreadFilters,
 			action: () => {
 				toggleAllUnreadFilters();
+				setQuickActionOpen(false);
+			},
+		},
+		{
+			id: 'filterUnreadAgents',
+			label: showUnreadAgentsOnly ? 'Unread Agents Only: Off' : 'Unread Agents Only: On',
+			subtext: 'Filter the agent list to unread; leaves the tab bar alone',
+			shortcut: shortcuts.filterUnreadAgents,
+			action: () => {
+				toggleShowUnreadAgentsOnly();
+				setQuickActionOpen(false);
+			},
+		},
+		{
+			id: 'filterUnreadTabs',
+			label: showUnreadOnly ? 'Unread Tabs Only: Off' : 'Unread Tabs Only: On',
+			subtext: 'Filter the tab bar to unread; leaves the agent list alone',
+			shortcut: shortcuts.filterUnreadTabs,
+			action: () => {
+				toggleTabUnreadFilter();
 				setQuickActionOpen(false);
 			},
 		}

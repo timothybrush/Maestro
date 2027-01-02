@@ -623,6 +623,8 @@ export const QuickActionsModal = memo(function QuickActionsModal(props: QuickAct
 				previousUnreadTab: shortcuts.previousUnreadTab,
 				focusActiveTab: shortcuts.focusActiveTab,
 				toggleUnreadFilters: shortcuts.toggleUnreadFilters,
+				filterUnreadAgents: shortcuts.filterUnreadAgents,
+				filterUnreadTabs: tabShortcuts?.filterUnreadTabs,
 				killInstance: shortcuts.killInstance,
 				navBack: shortcuts.navBack,
 				navForward: shortcuts.navForward,

@@ -419,6 +419,8 @@ Maestro has two independent unread filters: `uiStore.showUnreadAgentsOnly` narro
 - `areUnreadFiltersActive()` - true only when BOTH are on.
 - `toggleAllUnreadFilters()` - drives both to the same state. Bound to the `toggleUnreadFilters` shortcut (ships unbound) and the palette's `Unread Only` entry.
 
+The palette also lists each filter alone: `Unread Agents Only` (`filterUnreadAgents`, Opt+U) and `Unread Tabs Only` (`filterUnreadTabs`, Cmd+U).
+
 Two behaviors are easy to "simplify" into bugs, and both are pinned by tests:
 
 - **A half-filtered view completes, it does not clear.** Treating "either one on" as active would make one press turn everything off, which is the opposite of what a half-filtered view asks for - and the palette entry would read "On" while switching things off.
